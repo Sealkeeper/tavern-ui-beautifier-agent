@@ -1,0 +1,34 @@
+name: CI — LoomCraft AST Engine Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run AST Patch Engine & Export Tests
+        run: npm test
+
+      - name: Verify Static GitHub Pages Entry & Assets
+        run: |
+          test -f docs/index.html
+          test -f docs/styles/studio.css
+          test -f docs/styles/themes.css
+          test -f docs/src/app.js
+          test -f docs/src/ast-engine.js
+          test -f docs/src/analyzer.js
+          test -f docs/src/renderer.js
+          test -f docs/src/exporter.js
+          test -f docs/src/presets.js

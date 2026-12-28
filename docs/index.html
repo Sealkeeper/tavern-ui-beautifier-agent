@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoomCraft Agent — SillyTavern &amp; 交互叙事 UI 美化工作台</title>
+  <meta name="description" content="Worldview-Aware SillyTavern & Interactive-Narrative UI Beautifier Agent with a 7-Slot Scoped UI-AST Patch Engine, 4 High-Craft Themes, Stress Tester, Undo/Redo, and 390×844 Mobile Preview." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23e2b86b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M7 11h18M7 16h18M7 21h18M12 7v18M20 7v18' stroke='%23090c12' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&family=Orbitron:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/studio.css" />
+  <link rel="stylesheet" href="./styles/themes.css" />
+</head>
+<body>
+  <!-- TOP STUDIO BAR -->
+  <header class="studio-topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M4 7h16M4 12h16M4 17h16M8 4v16M16 4v16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-title-row">
+          <span class="brand-name">LoomCraft Agent</span>
+          <span class="brand-ver">7-SLOT AST</span>
+        </div>
+        <span class="brand-sub">SillyTavern / 交互叙事世界观 UI 自动美化与局部精修工作台</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="viewport-segmented" role="group" aria-label="预览视口切换">
+        <button type="button" id="btn-viewport-desktop" class="seg-btn is-active" data-viewport="desktop">桌面 1280px</button>
+        <button type="button" id="btn-viewport-mobile" class="seg-btn" data-viewport="mobile">手机 390×844</button>
+      </div>
+      <div id="overflow-guard-pill" class="overflow-guard-pill" title="实时监测舞台与页面水平溢出像素">
+        <span>●</span>
+        <span id="overflow-guard-text">0px 溢出 · 通过</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btn-open-json" class="st-btn">{ } JSON 设定</button>
+      <button type="button" id="btn-open-byok" class="st-btn">LLM API</button>
+      <button type="button" id="btn-open-export" class="st-btn st-btn-primary">导出 SillyTavern</button>
+    </div>
+  </header>
+
+  <!-- 3-COLUMN STUDIO WORKSPACE -->
+  <main class="studio-workspace">
+    <!-- LEFT RAIL: Work Presets, Analyzer, 3 Recommended Themes, Stress Tester -->
+    <aside class="studio-rail studio-rail-left">
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">01 · 作品 JSON 设定</h2>
+          <button type="button" id="btn-custom-json-quick" class="st-btn st-btn-sm st-btn-gold">粘贴陌生 JSON</button>
+        </div>
+        <div id="preset-list" class="preset-list"></div>
+        <div id="analyzer-box" class="analyzer-box"></div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">02 · 世界观主题提案</h2>
+          <button type="button" id="btn-toggle-all-themes" class="st-btn st-btn-sm">全部 4 套</button>
+        </div>
+        <div id="theme-list" class="theme-list"></div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">03 · 状态栏极限压测</h2>
+          <span class="panel-sub-tag">ZERO CLIP</span>
+        </div>
+        <div class="stress-grid">
+          <button type="button" id="btn-stress-extreme" class="stress-btn">极限数值压测</button>
+          <button type="button" id="btn-stress-long" class="stress-btn">长文本溢出测试</button>
+          <button type="button" id="btn-stress-turn" class="stress-btn">随机剧情推进</button>
+          <button type="button" id="btn-stress-reset" class="stress-btn is-reset">还原标准数据</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- CENTER CANVAS: Toolbar + Live 7-Slot Playable Stage + Isolation Audit Bar -->
+    <section class="studio-canvas-col">
+      <div class="canvas-toolbar">
+        <div class="canvas-meta-badges">
+          <span id="badge-active-theme" class="meta-pill is-accent">主题：赛博全息终端</span>
+          <span id="badge-active-layout" class="meta-pill">布局：经典三段</span>
+        </div>
+        <div class="history-controls">
+          <span id="version-pill" class="version-pill">v1 / 1</span>
+          <button type="button" id="btn-undo" class="st-btn st-btn-sm" disabled>↶ 撤回上一步</button>
+          <button type="button" id="btn-redo" class="st-btn st-btn-sm" disabled>↷ 重做</button>
+        </div>
+      </div>
+
+      <!-- KILLER DIFFERENTIATOR: LIVE SCOPED ISOLATION AUDIT BAR (ABOVE THE FOLD!) -->
+      <section class="audit-card" aria-label="局部修改隔离审计条">
+        <div class="audit-top">
+          <div class="audit-verdict">
+            <span class="audit-dot" aria-hidden="true"></span>
+            <span id="audit-verdict-text">7-Slot 隔离引擎就绪 · 7/7 模块已生成 FNV-1a 64-bit 指纹</span>
+          </div>
+          <button type="button" id="btn-toggle-diff" class="st-btn st-btn-sm">查看 Patch Diff</button>
+        </div>
+        <div id="slot-hash-grid" class="slot-hash-grid"></div>
+        <div id="diff-drawer" class="diff-drawer" hidden>
+          <pre id="diff-drawer-pre"></pre>
+        </div>
+      </section>
+
+      <div class="stage-viewport-shell">
+        <div id="stage-viewport-frame" class="stage-viewport-frame">
+          <div class="mobile-frame-bar" aria-hidden="true">
+            <span>09:41</span>
+            <span class="mobile-notch"></span>
+            <span>390×844</span>
+          </div>
+          <div id="stage-mount" class="stage-mount-target"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT RAIL: Multi-Turn Scoped Chat Agent & Version Timeline -->
+    <aside class="studio-rail studio-rail-right">
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">04 · 对话式局部精修 Agent</h2>
+          <span id="agent-mode-pill" class="panel-sub-tag">语义 AST 引擎</span>
+        </div>
+
+        <p class="quick-group-label">布局切换（仅改 statusBar 布局槽位）</p>
+        <div id="quick-layout-chips" class="quick-chips-wrap"></div>
+
+        <p class="quick-group-label">局部样式精修（严格 1/7 变更 · 6/7 零改动）</p>
+        <div id="quick-local-chips" class="quick-chips-wrap"></div>
+
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-composer">
+          <input
+            id="chat-input"
+            class="chat-input"
+            type="text"
+            placeholder="输入修改指令，如：把角色对话气泡改为磨砂玻璃配细金边"
+            autocomplete="off"
+          />
+          <button type="submit" id="btn-send-chat" class="st-btn st-btn-primary">执行</button>
+        </form>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">05 · 确定性版本时间线</h2>
+          <span class="panel-sub-tag">IMMUTABLE STACK</span>
+        </div>
+        <div id="version-timeline" class="timeline-strip"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- MODAL 1: JSON WORK SPEC EDITOR -->
+  <div id="modal-json" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-json-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-json-title">JSON 作品设定编辑器（支持任意 SillyTavern V2 / 交互叙事 JSON）</h3>
+        <button type="button" class="st-btn st-btn-sm" data-close-modal="modal-json">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+          <span style="font-size:0.75rem; color:var(--st-muted);">粘贴任意陌生角色卡/世界书 JSON，系统将自动推导题材、状态栏指标、对话与 3 套匹配主题。</span>
+          <button type="button" id="btn-load-unseen-sample" class="st-btn st-btn-sm st-btn-gold">填入陌生作品示例（极寒蒸汽）</button>
+        </div>
+        <div id="json-error-banner" class="error-banner" hidden></div>
+        <textarea id="json-editor-textarea" class="code-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="st-btn" data-close-modal="modal-json">取消</button>
+        <button type="button" id="btn-apply-json" class="st-btn st-btn-primary">解析 JSON 并生成专属界面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SILLYTAVERN EXPORT -->
+  <div id="modal-export" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-export-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-export-title">导出 SillyTavern 可直接导入成品</h3>
+        <button type="button" class="st-btn st-btn-sm" data-close-modal="modal-export">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button type="button" class="export-tab is-active" data-export-tab="html">Scoped HTML + CSS</button>
+          <button type="button" class="export-tab" data-export-tab="regex">SillyTavern Regex JSON</button>
+          <button type="button" class="export-tab" data-export-tab="ast">7-Slot UI-AST 蓝图</button>
+        </div>
+        <textarea id="export-preview-textarea" class="code-editor" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btn-copy-export" class="st-btn">一键复制</button>
+        <button type="button" id="btn-download-export" class="st-btn st-btn-primary">下载文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: OPTIONAL BYOK LLM CONFIG -->
+  <div id="modal-byok" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-byok-title">
+    <div class="modal-sheet" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="modal-byok-title">BYOK LLM Tool-Calling 配置（可选）</h3>
+        <button type="button" class="st-btn st-btn-sm" data-close-modal="modal-byok">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:0.77rem; color:var(--st-muted); line-height:1.55;">
+          默认无需配置任何 Key，内置确定性中/英文语义 AST 编译器即可离线运行所有布局与局部精修。若需接入 OpenAI 兼容模型（严格约束 tool-call 仅输出单槽位补丁），可在此临时填入，仅存当前标签页内存。
+        </p>
+        <div class="field-group">
+          <label for="byok-base">API Base URL</label>
+          <input id="byok-base" class="field-input" type="url" placeholder="https://api.openai.com/v1" />
+        </div>
+        <div class="field-group">
+          <label for="byok-model">Model Name</label>
+          <input id="byok-model" class="field-input" type="text" placeholder="gpt-4o-mini / deepseek-chat" />
+        </div>
+        <div class="field-group">
+          <label for="byok-key">API Key（留空即使用内置确定性引擎）</label>
+          <input id="byok-key" class="field-input" type="password" placeholder="sk-..." />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btn-clear-byok" class="st-btn">切回内置引擎</button>
+        <button type="button" id="btn-save-byok" class="st-btn st-btn-primary">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="studio-toast" class="studio-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
